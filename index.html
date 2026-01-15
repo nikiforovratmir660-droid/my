@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>THE FASHION ARCHIVE</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Montserrat:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #c5a059; --bg: #000; --white: #fff; --grey: #0a0a0a; --border: #1a1a1a; }
+        
+        body { background: var(--bg); color: var(--white); font-family: 'Montserrat', sans-serif; margin: 0; overflow-x: hidden; scroll-behavior: smooth; }
+        body.no-scroll { overflow: hidden; }
+
+        header { padding: 25px 50px; display: flex; justify-content: space-between; align-items: center; position: fixed; width: 100%; top: 0; background: rgba(0,0,0,0.95); z-index: 1000; border-bottom: 1px solid var(--border); box-sizing: border-box; }
+        .logo { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 5px; color: var(--gold); text-transform: uppercase; cursor: pointer; transition: 0.3s; }
+        
+        .nav-controls { display: flex; gap: 15px; }
+        #back-btn { display: none; cursor: pointer; color: var(--white); opacity: 0.7; letter-spacing: 2px; font-size: 0.8rem; border: 1px solid #333; padding: 8px 20px; text-transform: uppercase; transition: 0.3s; }
+        #back-btn:hover { opacity: 1; border-color: var(--gold); color: var(--gold); }
+        .menu-btn { cursor: pointer; color: var(--gold); letter-spacing: 2px; font-size: 0.8rem; border: 1px solid var(--gold); padding: 8px 25px; text-transform: uppercase; transition: 0.3s; }
+
+        .nav-overlay { position: fixed; top: 0; left: -100%; width: 100%; height: 100%; background: #000; z-index: 2000; display: flex; flex-direction: column; align-items: center; justify-content: center; transition: 0.6s cubic-bezier(0.8, 0, 0.2, 1); }
+        .nav-overlay.active { left: 0; }
+        .nav-overlay a { color: var(--white); font-family: 'Playfair Display', serif; font-size: 2.5rem; margin: 10px; text-decoration: none; cursor: pointer; transition: 0.3s; text-transform: uppercase; }
+        .nav-overlay a:hover { color: var(--gold); letter-spacing: 10px; }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 120px 40px 100px; display: none; opacity: 0; transition: 0.6s ease-out; }
+        .container.visible { opacity: 1; }
+        
+        /* HOME SCREEN */
+        #home-screen { height: 100vh; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; background: #000; }
+        #home-screen.hidden { display: none; }
+        #home-screen h1 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 10vw, 6rem); margin: 0; letter-spacing: 20px; text-transform: uppercase; }
+        #home-screen p { max-width: 600px; color: #666; font-weight: 300; margin-bottom: 50px; line-height: 1.6; }
+        .home-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; }
+        .home-nav-item { border: 1px solid #333; padding: 15px 30px; color: #fff; text-transform: uppercase; letter-spacing: 3px; font-size: 0.7rem; cursor: pointer; transition: 0.4s; }
+        .home-nav-item:hover { border-color: var(--gold); color: var(--gold); transform: translateY(-5px); }
+
+        /* BRAND SECTIONS */
+        .brand-section { display: none; }
+        .brand-section.active { display: block; animation: fadeInUp 0.8s ease forwards; }
+        .brand-header { margin-bottom: 50px; }
+        .brand-header h2 { font-family: 'Playfair Display', serif; font-size: clamp(2.5rem, 6vw, 4.5rem); margin: 0; letter-spacing: 10px; text-transform: uppercase; }
+        .brand-subtitle { color: var(--gold); letter-spacing: 5px; text-transform: uppercase; font-size: 0.8rem; margin-top: 10px; }
+        
+        .brand-description { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-bottom: 60px; color: #bbb; font-weight: 300; line-height: 1.7; }
+        .dropcap::first-letter { font-family: 'Playfair Display', serif; font-size: 4.5rem; float: left; line-height: 1; padding-right: 15px; color: var(--white); }
+
+        .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 20px; margin-bottom: 60px; }
+        .photo-grid img { width: 100%; height: 600px; object-fit: cover; border: 1px solid var(--border); transition: 0.5s; }
+        .photo-grid img:hover { border-color: var(--gold); transform: scale(1.01); }
+
+        .analysis-card { background: var(--grey); border: 1px solid var(--border); padding: 50px; display: grid; grid-template-columns: 2fr 1fr; gap: 60px; margin-top: 40px; }
+        .specs { border-left: 1px solid var(--border); padding-left: 40px; }
+        .spec-label { color: var(--gold); text-transform: uppercase; font-size: 0.7rem; letter-spacing: 2px; display: block; margin-bottom: 5px; }
+        .spec-value { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(40px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 900px) { .brand-description, .analysis-card { grid-template-columns: 1fr; } .specs { border-left: none; border-top: 1px solid var(--border); padding-top: 20px; } }
+    </style>
+</head>
+<body class="no-scroll">
+
+<header>
+    <div class="logo" onclick="showHome()">THE ARCHIVE</div>
+    <div class="nav-controls">
+        <div id="back-btn" onclick="showHome()">← Back</div>
+        <div class="menu-btn" onclick="toggleMenu()">Menu</div>
+    </div>
+</header>
+
+<div class="nav-overlay" id="navMenu">
+    <a onclick="showHome()">Home</a>
+    <a onclick="showSection('chanel')">Chanel</a>
+    <a onclick="showSection('dior')">Christian Dior</a>
+    <a onclick="showSection('versace')">Versace</a>
+    <a onclick="showSection('prada')">Prada</a>
+    <a onclick="showSection('tommy')">Tommy Hilfiger</a>
+    <a onclick="showSection('about')">About Us</a>
+</div>
+
+<div id="home-screen">
+    <h1>Archive</h1>
+    <p>Добро пожаловать в цифровое хранилище высокой моды. Мы исследуем знаковые коллекции, изменившие индустрию. Выберите бренд ниже или в меню.</p>
+    <div class="home-nav">
+        <div class="home-nav-item" onclick="showSection('chanel')">Chanel</div>
+        <div class="home-nav-item" onclick="showSection('dior')">Dior</div>
+        <div class="home-nav-item" onclick="showSection('versace')">Versace</div>
+        <div class="home-nav-item" onclick="showSection('prada')">Prada</div>
+        <div class="home-nav-item" onclick="showSection('about')">About Us</div>
+    </div>
+</div>
+
+<div class="container" id="mainContainer">
+    
+    <div id="dior" class="brand-section">
+        <div class="brand-header"><h2>Christian Dior</h2><div class="brand-subtitle">The Galliano Era — Haute Couture</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Dиор под руководством Джона Гальяно стал синонимом театрального безумия и абсолютной красоты. Он превращал подиум в сцену для исторических драм.</p>
+            <p>Эта эра запомнилась невероятным вниманием к деталям, сложнейшей вышивкой и силуэтами, которые казались ожившими картинами из прошлого.</p>
+        </div>
+        <div class="photo-grid">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTNlbZBnTasDMRJLCiT-196EzqHOfyBTb7liw&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcReaUxITzp9EyMBT0GPfhTmCBYFCpbBE-Oe8w&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT49zrH_KrJ1nyocs7LbkD3DwJJFlTkL1Aj5Q&s">
+            <img src="https://i.pinimg.com/736x/70/e9/33/70e93395ada59d103c7a79ecefe50367.jpg">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTyAyPT7EHzCM_sEaG056feNhY4K4NKlZaZ4A&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRU0OpjtYrnENSJWfIXSqDz_4c9Ny9Gi9RMUg&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpFObDOi1_PWyAkKnYe5zu56zzK0CnoWIFog&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTf6e0M3ez7uVZoGWL5AyIt_Hb9suPgdowd8Q&s">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ3iNkg-pqbBXtu1zFZk_AqobGSmG4fYHvkdQ&s">
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text"><h3>Archive Analysis</h3><p>Драматический кутюр, навсегда изменивший представление о театральности в моде.</p></div>
+            <div class="specs"><span class="spec-label">Creative Director</span><span class="spec-value">John Galliano</span></div>
+        </div>
+    </div>
+
+    <div id="chanel" class="brand-section">
+        <div class="brand-header"><h2>Chanel</h2><div class="brand-subtitle">Fall 2014 — Shopping Center</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Kарл Лагерфельд шокировал мир, превратив Grand Palais в супермаркет Chanel. Это была ироничная ода современному потреблению.</p>
+            <p>Модели ходили между рядов с продуктами, неся корзины, оплетенные фирменными цепочками Chanel, демонстрируя люкс в повседневности.</p>
+        </div>
+        <div class="photo-grid">
+            <img src="https://cdn.vogue.ua/i/image_720x/upload/476615913.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/60037_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59941_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59935_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59997_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59994_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59984_medium.jpg.webp">
+            <img src="https://cdn.vogue.ua/i/image_1472x/upload/photogallery/59972_medium.jpg.webp">
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text"><h3>Archive Analysis</h3><p>Самый масштабный сет-дизайн в истории показов Chanel.</p></div>
+            <div class="specs"><span class="spec-label">Creative Director</span><span class="spec-value">Karl Lagerfeld</span></div>
+        </div>
+    </div>
+
+    <div id="versace" class="brand-section">
+        <div class="brand-header"><h2>Versace</h2><div class="brand-subtitle">Spring 2010 — Alice in Wonderland</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Vерсаче представили коллекцию, вдохновленную пастельными красками и жесткими формами. Донателла создала образ современной воительницы.</p>
+            <p>Использование металлизированных тканей и знаменитой кольчуги Versace создало невероятный контраст.</p>
+        </div>
+        <div class="photo-grid">
+            <img src="https://assets.vogue.com/photos/55c651ab08298d8be225e603/16:9/pass/00010fullscreen.jpg">
+            <img src="https://wwd.com/wp-content/uploads/2009/09/versace06.jpg?w=361">
+            <img src="https://assets.vogue.com/photos/55c651ab08298d8be225e604/master/w_2560%2Cc_limit/00020fullscreen.jpg">
+            <img src="https://wwd.com/wp-content/uploads/2009/09/versace052.jpg?w=361">
+            <img src="https://i.pinimg.com/736x/47/61/a2/4761a2bcef5ee635589fde86984996f6.jpg">
+            <img src="https://assets.vogue.com/photos/55c651ab08298d8be225e605/master/w_2560%2Cc_limit/00030fullscreen.jpg">
+            <img src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjW7ahWaTrXLqKC69EEcsJiOBL2wn2tt7BzdY8QY2kOl_Q6ICA_9FtHCAByuCDBVTEcqdOfoSQ3RSMDyJN2NbkIGHER52rECFYn84WirfCxwZeTdWsaSvYGAMN_EuCjYuqHA8zgrQ/s400/Versace3.jpg">
+            <img src="https://i.pinimg.com/736x/c9/26/dd/c926dd7506e218d9d55477dcfad034a0.jpg">
+            <img src="https://wwd.com/wp-content/uploads/2009/06/versace01.jpg?w=361">
+            <img src="https://assets.vogue.com/photos/55c651ab08298d8be225e606/master/w_2560%2Cc_limit/00040fullscreen.jpg">
+            <img src="https://snejanaonopka.wordpress.com/wp-content/uploads/2009/10/ver_ss10_111.jpg">
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text"><h3>Archive Analysis</h3><p>Возрождение гламура через призму архитектурного кроя.</p></div>
+            <div class="specs"><span class="spec-label">Creative Director</span><span class="spec-value">Donatella Versace</span></div>
+        </div>
+    </div>
+
+    <div id="prada" class="brand-section">
+        <div class="brand-header"><h2>Prada</h2><div class="brand-subtitle">Spring 2009 — The Crinkle Effect</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Pрада исследовала тему "мятой роскоши". Миучча Прада использовала материалы, которые выглядели так, будто их только что достали из чемодана.</p>
+            <p>Это была коллекция об интеллектуальной моде, которая не стремится быть идеальной, но остается безупречно элегантной.</p>
+        </div>
+        <div class="photo-grid">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/001.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/002.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/003.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/004.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/005.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/006.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/007.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+            <img src="https://www.prada.com/content/dam/pradanux/pradasphere/2009/fashion-show/ss-woman/look/dt/008.jpg/_jcr_content/renditions/cq5dam.web.840.840.webp">
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text"><h3>Archive Analysis</h3><p>Исследование тактильности и новых форм женственности.</p></div>
+            <div class="specs"><span class="spec-label">Creative Director</span><span class="spec-value">Miuccia Prada</span></div>
+        </div>
+    </div>
+
+    <div id="tommy" class="brand-section">
+        <div class="brand-header"><h2>Tommy Hilfiger</h2><div class="brand-subtitle">Spring 2010 — New Preppy</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Tомми Хилфигер обновил американский стиль "преппи", сделав его более расслабленным и современным для нового поколения.</p>
+            <p>Чистые линии, классические цвета и дух свободы — коллекция стала манифестом американской мечты в моде.</p>
+        </div>
+        <div class="photo-grid">
+            <img src="https://assets.vogue.com/photos/55c651a908298d8be225c981/master/w/00010fullscreen.jpg">
+            <img src="https://assets.vogue.com/photos/55c651a908298d8be225c983/master/w/00030fullscreen.jpg">
+            <img src="https://assets.vogue.com/photos/55c651a908298d8be225c988/master/w/00080fullscreen.jpg">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVjFDkwnWwwyakWbHVhNi3XaeTi6aOl192NQ&s">
+            <img src="https://wwd.com/wp-content/uploads/2009/09/tommy-hilfiger04.jpg?w=361">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPoP_fnlkS2Ffh5UFcKHYcK4GxZ1ZANn-0dw&s">
+            <img src="https://wwd.com/wp-content/uploads/2009/09/tommy-hilfiger06.jpg?w=361">
+            <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTHqoFCGu-maWT80mGyV3Y18ugYC_Cd8k1-dQ&s">
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text"><h3>Archive Analysis</h3><p>Классика, переосмысленная через призму спортивного шика.</p></div>
+            <div class="specs"><span class="spec-label">Creative Director</span><span class="spec-value">Tommy Hilfiger</span></div>
+        </div>
+    </div>
+
+    <div id="about" class="brand-section">
+        <div class="brand-header"><h2>About Us</h2><div class="brand-subtitle">The Fashion Archive Project</div></div>
+        <div class="brand-description">
+            <p class="dropcap">Mы создали этот проект как интерактивный архив для тех, кто вдохновляется историей моды. Наша миссия — сохранить визуальное наследие легендарных показов.</p>
+            <p>Сайт структурирован так, чтобы вы могли погрузиться в атмосферу каждой коллекции отдельно, изучая детали и почерк великих мастеров.</p>
+        </div>
+        <div class="analysis-card">
+            <div class="analysis-text">
+                <h3>Contact Information</h3>
+                <p>По вопросам сотрудничества или предложений по наполнению архива пишите нам.</p>
+            </div>
+            <div class="specs">
+                <div style="margin-bottom: 20px;">
+                    <span class="spec-label">Headquarters</span>
+                    <span class="spec-value">Avenue Montaigne, 30<br>Paris, France</span>
+                </div>
+                <div>
+                    <span class="spec-label">Email</span>
+                    <span class="spec-value">contact@thearchive.com</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    function toggleMenu() { document.getElementById('navMenu').classList.toggle('active'); }
+
+    function showSection(id) {
+        document.getElementById('home-screen').classList.add('hidden');
+        const container = document.getElementById('mainContainer');
+        container.style.display = 'block';
+        setTimeout(() => container.classList.add('visible'), 50);
+        
+        document.getElementById('back-btn').style.display = 'block';
+        document.body.classList.remove('no-scroll');
+        
+        document.querySelectorAll('.brand-section').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        
+        const menu = document.getElementById('navMenu');
+        if (menu.classList.contains('active')) toggleMenu();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome() {
+        const container = document.getElementById('mainContainer');
+        container.classList.remove('visible');
+        setTimeout(() => {
+            container.style.display = 'none';
+            document.getElementById('home-screen').classList.remove('hidden');
+            document.body.classList.add('no-scroll');
+        }, 400);
+        
+        document.getElementById('back-btn').style.display = 'none';
+        const menu = document.getElementById('navMenu');
+        if (menu.classList.contains('active')) toggleMenu();
+    }
+</script>
+
+</body>
+</html>
